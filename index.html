@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simpliaxis Email Generator</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:Calibri,Arial,sans-serif;background:#eef2f7;padding:30px;min-height:100vh;color:#172536}
+  .container{max-width:1400px;margin:auto;background:#fff;border-radius:16px;box-shadow:0 5px 20px rgba(0,0,0,.08);overflow:hidden}
+  .header{background:#0078d4;color:#fff;padding:18px 25px;font-size:24px;font-weight:bold;text-align:center;position:relative;display:flex;justify-content:center;gap:15px;flex-wrap:wrap}
+  .header-badge{position:absolute;left:20px;top:50%;transform:translateY(-50%);background:#ffc107;color:#333;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+  .header-buttons{position:static;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+  .header-buttons button{width:auto;margin:0;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);padding:4px 12px;border-radius:4px;font-size:12px;font-weight:normal;cursor:pointer;transition:all .2s;white-space:nowrap}
+  .header-buttons button:hover{background:rgba(255,255,255,.3);transform:scale(1.02)}
+  .main{display:flex;gap:25px;padding:25px;align-items:flex-start}
+  .left-panel{width:430px;flex:none;background:#f8fbff;padding:25px;border-radius:12px;border:1px solid #dbe7f3}
+  .right-panel{flex:1;min-width:0;background:#fff;padding:25px;border-radius:12px;border:1px solid #dbe7f3}
+  .section-title{font-size:20px;font-weight:bold;margin-bottom:20px;color:#1d3557}
+  .sub-title{font-size:13px;font-weight:bold;color:#1d3557;margin:6px 0 12px;padding-top:14px;border-top:1px solid #dbe7f3}
+  label{display:block;margin-bottom:8px;font-weight:bold;color:#333;font-size:14px}
+  input,select{width:100%;padding:12px 14px;margin-bottom:18px;border:1px solid #cfd9e3;border-radius:8px;font-size:15px;font-family:inherit;background:#fff;color:#172536}
+  input:focus,select:focus{outline:none;border-color:#0078d4;box-shadow:0 0 0 3px rgba(0,120,212,.15)}
+  input::placeholder{color:#9aa7b6}
+  input[type="checkbox"]{width:auto;margin:0;padding:0}
+  .chk{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;color:#333}
+  .combo-wrap{background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:12px 14px;margin:-4px 0 18px}
+  .combo-wrap .chk{margin:0}
+  #comboBox{display:none;margin-top:8px;border:1px solid #d9e1ea;background:#fff;border-radius:8px;padding:2px 10px 6px;max-height:190px;overflow:auto}
+  #comboBox.show{display:block}
+  #comboManual{display:none}
+  button{width:100%;padding:14px;border:0;border-radius:8px;background:#0078d4;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;transition:transform .1s,background .15s}
+  button.alt{background:#28a745}
+  button.alt:hover{background:#1e7e34}
+  button:active{transform:scale(.98)}
+  .copy-btn{margin-top:6px}
+  .howto-btn{margin-top:14px;padding:12px;font-size:14px;background:transparent;color:#0078d4;border:1px solid #0078d4}
+  .howto-btn:hover{background:#0078d4;color:#fff}
+  .hint{font-size:12px;color:#64748b;margin:-10px 0 16px;line-height:1.5}
+  #scheduleStatus{margin:6px 0 0}
+  #scheduleStatus.error{color:#a12622}
+  #scheduleStatus.success{color:#246b2b}
+  .warn{background:#e8f0fe;border-left:3px solid #0078d4;padding:10px;font-size:13px;border-radius:6px;margin-top:14px;display:none;color:#1d3557}
+  .live-badge{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:bold;vertical-align:middle}
+  .live-badge.on{background:#28a745;color:#fff;animation:pulseLive 2s infinite}
+  .live-badge.off{background:#e9ecef;color:#6c757d}
+  @keyframes pulseLive{0%,100%{opacity:1}50%{opacity:.55}}
+  .course-combo{position:relative;margin-bottom:18px}
+  .course-combo input{margin-bottom:0;padding-right:64px}
+  .course-arrow{position:absolute;right:6px;top:8px;width:30px;height:30px;padding:0;background:transparent;color:#555;font-size:16px;border-radius:6px}
+  .course-arrow:hover{background:#eaf4ff}
+  .course-clear{position:absolute;right:40px;top:12px;width:22px;height:22px;padding:0;border-radius:50%;background:#dc3545;color:#fff;font-size:15px;line-height:1;display:none}
+  .course-clear:hover{background:#c82333}
+  .course-dropdown{display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;max-height:280px;overflow-y:auto;background:#fff;border:1px solid #cfd9e3;border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.14);z-index:60}
+  .course-dropdown.open{display:block}
+  .course-item{padding:9px 14px;cursor:pointer;border-bottom:1px solid #eee;font-size:14px;font-weight:600;color:#172536}
+  .course-item small{display:block;margin-top:1px;font-size:11.5px;font-weight:400;color:#64748b}
+  .course-item:hover,.course-item.active{background:#eaf4ff}
+  .course-item.selected{background:#0078d4;color:#fff}
+  .course-item.selected small{color:#dbeafe}
+  .course-empty{padding:14px;text-align:center;color:#999;font-size:13px}
+  .region-info{background:#e8f0fe;border-left:3px solid #0078d4;border-radius:6px;padding:10px;margin:-4px 0 18px;font-size:13px;color:#1d3557;display:none}
+  .sales-row{display:flex;gap:8px;align-items:stretch;margin-bottom:18px}
+  .sales-row select{flex:1;min-width:0;margin:0}
+  .sales-row .sales-plus{width:46px;padding:0;font-size:20px;line-height:1;flex:none}
+  .schedule-panel{padding:14px;background:#fff;border:1px solid #dbe7f3;border-radius:10px;margin-bottom:18px}
+  .schedule-panel input{margin-bottom:6px}
+  .live-btn{display:inline-block;margin-top:10px;padding:7px 12px;background:#e3f2fd;color:#0b5cad;border:1px solid #90caf9;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none}
+  .live-btn:hover{background:#bbdefb}
+  #schedPicker{margin-top:8px;border:1px solid #d9e1ea;background:#f8fafc;border-radius:8px;padding:8px 10px;display:none;max-height:200px;overflow:auto}
+  #schedPicker.show{display:block}
+  .sp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:#123a6b}
+  .sp-head .sp-links a{color:#0b5cad;cursor:pointer;font-weight:600;margin-left:10px;text-decoration:underline}
+  .sp-opt{display:flex;align-items:center;gap:8px;margin:0;padding:7px 2px;font-size:13px;font-weight:400;color:#222;cursor:pointer;border-top:1px solid #e6ecf2}
+  .sp-opt:first-of-type{margin-top:6px}
+  .sp-opt input{width:auto;margin:0;flex:none}
+  .sp-tag{margin-left:auto;flex:none;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;border:1px solid transparent}
+  .sp-tag.weekday{background:#e8f1fb;color:#0b4a8f;border-color:#bcd6f2}
+  .sp-tag.weekend{background:#fff1e0;color:#9a4a00;border-color:#f3cf9f}
+  .sp-tag.mixed{background:#eee;color:#444;border-color:#ccc}
+  .preview-caption{font-size:12px;color:#64748b;margin:-10px 0 14px}
+  #out{min-height:650px;padding:25px;border:1px solid #d7e1eb;border-radius:10px;background:#fff;font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.6;color:#000;overflow-wrap:anywhere}
+  #out ul{margin-top:4px;margin-bottom:4px;padding-left:40px}
+  #out li{margin-bottom:2px}
+
+  /* Admin modal */
+  .admin-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:30000;align-items:center;justify-content:center;padding:18px}
+  .admin-overlay.open{display:flex}
+  .admin-modal{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+  .admin-modal h2{margin:0;background:#0078d4;color:#fff;font-size:16px;padding:13px 54px 13px 18px}
+  .admin-close{position:absolute;right:12px;top:8px;width:auto;margin:0;padding:3px 11px;background:transparent;color:#fff;border:1px solid #fff;border-radius:4px;font-size:14px}
+  .admin-modal>.hint{margin:12px 18px 0}
+  .admin-modal>.course-manager{margin:12px 18px 18px}
+  body.modal-open{overflow:hidden}
+  .course-manager{border:1px solid #dbe7f3;background:#f8fbff;border-radius:10px;padding:14px}
+  .course-manager label{font-size:13px;margin:8px 0 5px}
+  .course-manager input,.course-manager select{padding:9px 11px;font-size:14px;margin-bottom:6px}
+  .course-manager button{margin-top:8px;padding:10px;font-size:14px}
+  .course-manager .hint{margin:6px 0 0}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;margin:14px 0 12px}
+  .sm-stat{border-radius:10px;padding:9px 4px;text-align:center}
+  .sm-stat b{display:block;font-size:22px;line-height:1.2}
+  .sm-stat span{font-size:11px;color:#444}
+  .sm-stat.all{background:#f0f7ff}.sm-stat.all b{color:#0078d4}
+  .sm-stat.india{background:#e3f2fd}.sm-stat.india b{color:#1976d2}
+  .sm-stat.apac{background:#f3e8ff}.sm-stat.apac b{color:#7e22ce}
+  .sm-stat.mea{background:#fff3e0}.sm-stat.mea b{color:#f57c00}
+  .sm-stat.europe{background:#e0f7fa}.sm-stat.europe b{color:#00796b}
+  .sm-stat.usa{background:#e8f5e9}.sm-stat.usa b{color:#388e3c}
+  .sm-head,.sm-row{display:grid;grid-template-columns:1fr 1fr 1.6fr 70px;gap:8px;align-items:center;padding:8px 12px;font-size:13px}
+  .sm-head{background:#e8f0fe;font-weight:700;border-radius:8px 8px 0 0;color:#1d3557;margin-top:8px}
+  .sm-list{max-height:230px;overflow:auto;border:1px solid #d9e1ea;border-top:0;border-radius:0 0 8px 8px;background:#fff}
+  .sm-row{border-bottom:1px solid #eef1f5}
+  .sm-row:hover{background:#f8fbff}
+  .sm-row input{height:28px;padding:1px 6px;font-size:12px;margin:0;width:100%}
+  .sm-row select{height:28px;padding:1px 6px;font-size:12px;font-weight:700;border-radius:12px;margin:0}
+  .sm-row select.r-india{background:#e3f2fd;color:#1976d2}
+  .sm-row select.r-apac{background:#f3e8ff;color:#7e22ce}
+  .sm-row select.r-mea{background:#fff3e0;color:#f57c00}
+  .sm-row select.r-europe{background:#e0f7fa;color:#00796b}
+  .sm-row select.r-usa{background:#e8f5e9;color:#388e3c}
+  .sm-del{width:auto;margin:0!important;padding:5px 9px!important;background:#dc3545;font-size:12px!important;border-radius:4px}
+  .sm-empty{padding:18px;text-align:center;color:#999;font-size:13px}
+
+  #toastBox{position:fixed;top:16px;right:16px;z-index:40000;display:flex;flex-direction:column;gap:10px;width:min(380px,calc(100vw - 32px))}
+  .toast{background:#fff;border:1px solid #cfd9e3;border-left:5px solid #0078d4;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.22);padding:12px 14px;font-size:13px;color:#172536;animation:toastIn .25s ease-out}
+  @keyframes toastIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+  .toast-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-weight:bold;font-size:14px;color:#1d3557;margin-bottom:6px}
+  .toast-close{width:auto;margin:0;padding:0 8px;background:transparent;color:#64748b;font-size:20px;line-height:1.2;border-radius:4px}
+  .toast-close:hover{background:#eef2f7}
+  .toast-sub{font-size:11.5px;color:#64748b;font-weight:normal;margin-bottom:6px}
+  .toast-row{padding:4px 0;border-top:1px solid #eef1f5;line-height:1.45}
+  .toast-kind{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:10px;margin-right:6px}
+  .toast-kind.new{background:#e6f4ea;color:#246b2b}
+  .toast-kind.removed{background:#fde8e8;color:#a12622}
+  .toast-kind.changed{background:#fff1e0;color:#9a4a00}
+  @media(max-width:1000px){
+    body{padding:12px}
+    .main{flex-direction:column;padding:14px}
+    .left-panel{width:100%}
+    .header{flex-direction:column;align-items:center;padding-bottom:15px}
+    .header-badge,.header-buttons{position:static;transform:none}
+    .header-buttons{margin-top:4px}
+    #out{min-height:400px}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <span class="header-badge">✨ Updated Version</span>
+    SimpliAxis Email Template Generator
+    <div class="header-buttons">
+      <button type="button" id="addCourseHeaderBtn" onclick="openAdmin('newCourseName')">📚 Add a new course</button>
+      <button type="button" id="manageSalesHeaderBtn" onclick="openAdmin('newSalesName')">👥 Manage Sales Persons</button>
+      <button type="button" id="alertBtn" onclick="enableAlerts()" title="Get browser notifications when SimpliAxis schedules change">🔔 Alerts</button>
+      <button type="button" id="helpBtn" onclick="openHelp()" title="How to add a new course">❓ How to add</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="left-panel">
+      <div class="section-title">📝 Input Details</div>
+
+      <label for="name">👤 Customer Name</label>
+      <input id="name" placeholder="Enter Customer Name (first name)">
+
+      <label for="toEmail">📧 Customer Email (To)</label>
+      <input id="toEmail" type="email" placeholder="customer@example.com (used for the To field in Thunderbird)" autocomplete="off">
+
+      <label for="courseSearch">📚 Select Course <span id="courseLiveBadge" class="live-badge off">○ Connecting</span></label>
+      <div class="course-combo">
+        <input type="text" id="courseSearch" placeholder="Type to search, or click ▾ to choose a course" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="courseDropdown">
+        <button type="button" class="course-clear" id="courseClear" title="Clear search" aria-label="Clear search">×</button>
+        <button type="button" class="course-arrow" id="courseArrow" tabindex="-1" title="Show all courses" aria-label="Show all courses">▾</button>
+        <div id="courseDropdown" class="course-dropdown" role="listbox"></div>
+      </div>
+      <!-- real value holder used by the rest of the code -->
+      <select id="course" style="display:none" aria-hidden="true" tabindex="-1"></select>
+      <div class="combo-wrap">
+        <button type="button" id="comboToggle" aria-expanded="false" aria-controls="comboManual" style="background:#fff;color:#805000;border:1px solid #e6c35c;padding:9px 12px;text-align:left;font-size:14px">＋ Add Combo Courses</button>
+        <label for="comboManual" id="comboManualLabel" style="margin-top:10px;display:none">Enter combo course names</label>
+        <input type="text" id="comboManual" placeholder="Enter courses, e.g. PRINCE2, CSM, PMP" autocomplete="off" style="display:none;margin-bottom:0">
+        <div class="hint" style="margin:5px 0 0">Enter multiple course names separated by commas.</div>
+      </div>
+
+      <label for="country">🌍 Select Country (live schedules)</label>
+      <select id="country"></select>
+      <div class="hint" id="ccHint">→ country code: in</div>
+
+      <!-- Signature region is set automatically from the selected sales person. Hidden on purpose. -->
+      <select id="region" aria-hidden="true" tabindex="-1" style="display:none">
+        <option value="USA">USA</option>
+        <option value="India" selected>India</option>
+        <option value="APAC">APAC</option>
+        <option value="MEA">MEA</option>
+        <option value="Europe">Europe</option>
+      </select>
+
+      <label for="sales">👨‍💼 Select Sales Person <span id="salesLiveBadge" class="live-badge off">○ Connecting</span></label>
+      <div class="sales-row">
+        <select id="sales"></select>
+        <button type="button" class="sales-plus" id="salesPlusBtn" title="Add sales person" aria-label="Add sales person" onclick="openAdmin('newSalesName')">＋</button>
+      </div>
+      <div class="region-info" id="regionDisplay">📍 <b>Auto-selected Region:</b> <span id="selectedRegion"></span></div>
+
+      <div class="schedule-panel">
+        <label for="sched">📅 Selected Schedule Dates</label>
+        <input id="sched" placeholder="Fetched batches appear here, or enter dates manually">
+        <div class="hint" id="scheduleStatus" role="status" aria-live="polite">Live schedules load automatically when you select a course and country. Tick only the batches you want in the email.</div>
+        <div id="schedPicker"></div>
+        <div id="schedLink"></div>
+      </div>
+
+      <div class="sub-title">⚙️ Email Options</div>
+      <label for="base">🗓️ Base Date</label>
+      <input id="base" type="date" value="2026-11-05">
+      <div class="chk"><input type="checkbox" id="numbered" checked><span>Numbered list (1. 2. 3. 4.)</span></div>
+      <div class="chk"><input type="checkbox" id="thufri"><span>Force offer date to land on Thu or Fri</span></div>
+      <div class="chk"><input type="checkbox" id="usebase" checked><span>Use base date for both (as in sample)</span></div>
+
+      <button type="button" class="alt copy-btn" onclick="copyRich()">📋 Copy Template</button>
+      <button type="button" class="copy-btn" id="thunderbirdBtn" onclick="openInThunderbird()" title="Opens a Thunderbird compose window: From hello@, CC sales person + region mailbox, Subject = course, body = template">✉️ Open in Thunderbird</button>
+      <div class="warn" id="warn" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="right-panel">
+      <div class="section-title">📧 Generated Email Template</div>
+      <div id="out"></div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-overlay" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle" onclick="if(event.target===this)closeHelp()">
+  <section class="admin-modal">
+    <button type="button" class="admin-close" aria-label="Close help" onclick="closeHelp()">×</button>
+    <h2 id="helpTitle">❓ How to add a new course</h2>
+    <div class="course-manager" style="margin:14px 18px 18px;font-size:13.5px;line-height:1.6;color:#172536">
+      <div style="padding:10px;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;margin-bottom:12px">
+        <b>Example – copy the course link from simpliaxis.com:</b>
+        <div style="word-break:break-all;margin-top:6px;font-size:12.5px"><code>https://www.simpliaxis.com/schedules/<b style="color:#0b5cad">pmp-certification-training</b>?utm_source=email&amp;utm_medium=email&amp;utm_campaign=<b style="color:#246b2b">pmp</b>&amp;utm_id=<b style="color:#246b2b">pmp</b></code></div>
+        <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:13px">
+          <tr><td style="padding:3px 6px;border-top:1px solid #f0e2b0"><b>Course name</b></td><td style="padding:3px 6px;border-top:1px solid #f0e2b0"><code>PMP</code></td></tr>
+          <tr><td style="padding:3px 6px;border-top:1px solid #f0e2b0"><b>Course page slug</b></td><td style="padding:3px 6px;border-top:1px solid #f0e2b0"><code style="color:#0b5cad">pmp-certification-training</code></td></tr>
+          <tr><td style="padding:3px 6px;border-top:1px solid #f0e2b0"><b>Tracking parameter</b></td><td style="padding:3px 6px;border-top:1px solid #f0e2b0"><code style="color:#246b2b">pmp</code></td></tr>
+        </table>
+      </div>
+      <b>All 3 fields are required.</b> Open <b>📚 Add a new course</b> and fill:
+      <ol style="margin:10px 0 10px 20px">
+        <li><b>Course name</b> – the short name you will pick from the course list and see in the email.<br>
+          <small>Example: <code>PMP</code> (any name you like)</small></li>
+        <li style="margin-top:8px"><b>Course page slug</b> – the last part of the course page link on simpliaxis.com. Do not type <code>https://</code>, the domain or <code>/schedules/</code>.<br>
+          <small>It is the part right after <code>/schedules/</code> and before the <code>?</code>.<br>
+          Slug: <code>pmp-certification-training</code><br>
+          Only lowercase letters, numbers and hyphens.</small></li>
+        <li style="margin-top:8px"><b>Tracking parameter</b> – a short code used for <code>utm_campaign</code> and <code>utm_id</code> in the email link (no spaces).<br>
+          <small>Take it from <code>utm_campaign=</code> (same as <code>utm_id=</code>) in the link: <code>pmp</code><br>
+          Letters, numbers, <code>-</code> and <code>_</code> only.</small></li>
+      </ol>
+      Then click <b>＋ Add Course</b>. The course is selected automatically and live schedules load for the chosen country.
+      <div style="margin-top:10px;padding:10px;background:#e8f0fe;border-left:3px solid #0078d4;border-radius:6px">
+        <b>Good to know</b>
+        <ul style="margin:6px 0 0 18px">
+          <li>Added courses are saved in the shared database and appear for everyone using this URL.</li>
+          <li>To delete one, select it in the course list, open Add a new course and click <b>Remove Selected Custom</b>. Built-in courses cannot be removed.</li>
+          <li>Check the slug with <b>🔗 Open Live Schedule Page</b>. If the page does not open, the slug is wrong.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle" onclick="overlayClose(event)">
+  <section class="admin-modal">
+    <button type="button" class="admin-close" aria-label="Close management dialog" onclick="closeAdmin()">×</button>
+    <h2 id="adminTitle">📚 Add a new course</h2>
+    <div class="hint" id="managerHint">Manage shared custom courses.</div>
+
+    <div class="course-manager" id="courseManagerPanel">
+      <b style="font-size:14px">📚 Add a new course</b>
+      <div class="hint">Add courses here instead of editing the code. New courses are saved in the shared database and appear for everyone using this URL.</div>
+      <label>Course name</label>
+      <input id="newCourseName" placeholder="e.g. AI Product Manager">
+      <label>Course page slug</label>
+      <input id="newCourseSlug" placeholder="e.g. ai-product-manager-certification-training">
+      <label>Tracking parameter (utm_campaign / utm_id)</label>
+      <input id="newCourseParam" placeholder="e.g. aipm">
+      <div class="btn-row">
+        <button type="button" id="addCourseBtn" onclick="addCourse()">＋ Add Course</button>
+        <button type="button" class="alt" id="removeCourseBtn" onclick="removeCustomCourse()">Remove Selected Custom</button>
+      </div>
+      <div class="hint" id="courseManagerStatus" role="status"></div>
+    </div>
+
+    <div class="course-manager" id="salesManagerPanel" hidden>
+      <b style="font-size:14px">👥 Manage Sales Persons</b>
+      <div class="hint">Add, change or delete a sales person here and everyone using this link sees it on the next live refresh (<b>● LIVE</b>). The same name can be added again with a different region.</div>
+      <div class="row">
+        <div><label for="newSalesName">Name</label>
+          <input id="newSalesName" placeholder="Enter name" onkeydown="if(event.key==='Enter'){event.preventDefault();addSalesperson();}"></div>
+        <div><label for="newSalesRegion">Region</label>
+          <select id="newSalesRegion">
+            <option value="India" selected>India</option>
+        <option value="APAC">APAC</option>
+            <option value="MEA">MEA</option>
+            <option value="Europe">Europe</option>
+            <option value="USA">USA</option>
+          </select></div>
+      </div>
+      <label for="newSalesEmail">Email <span style="font-weight:400;color:#64748b">(used in CC; leave blank to use name@simpliaxis.com)</span></label>
+      <input id="newSalesEmail" type="email" placeholder="e.g. yash.k@simpliaxis.com" onkeydown="if(event.key==='Enter'){event.preventDefault();addSalesperson();}">
+      <button type="button" id="addSalesBtn" onclick="addSalesperson()">＋ Add Sales Person</button>
+      <div class="hint" id="salesManagerStatus" role="status"></div>
+
+      <div class="sm-stats" id="salesStats"></div>
+      <b style="font-size:12px">📋 Current Sales Persons</b>
+      <div class="sm-head" style="margin-top:6px"><div>Name</div><div>Region</div><div>Email</div><div>Action</div></div>
+      <div class="sm-list" id="salesList"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------- country list (name|code) ---------- */
+const COUNTRY_DATA = "Afghanistan|af,Albania|al,Algeria|dz,Andorra|ad,Angola|ao,Argentina|ar,Armenia|am,Australia|au,Austria|at,Azerbaijan|az,Bahrain|bh,Bangladesh|bd,Belarus|by,Belgium|be,Benin|bj,Bermuda|bm,Bolivia|bo,Botswana|bw,Brazil|br,Bulgaria|bg,Cambodia|kh,Cameroon|cm,Canada|ca,Central African Republic|cf,Chile|cl,China|cn,Colombia|co,Croatia|hr,Cuba|cu,Cyprus|cy,Czech Republic|cz,Denmark|dk,Dominican Republic|do,Egypt|eg,Estonia|ee,Ethiopia|et,Fiji|fj,Finland|fi,France|fr,Georgia|ge,Germany|de,Ghana|gh,Greece|gr,Hong Kong|hk,Hungary|hu,Iceland|is,India|in,Indonesia|id,Iran|ir,Iraq|iq,Ireland|ie,Israel|il,Italy|it,Jamaica|jm,Japan|jp,Jordan|jo,Kenya|ke,Kuwait|kw,Latvia|lv,Lebanon|lb,Liberia|lr,Libya|ly,Lithuania|lt,Luxembourg|lu,Malaysia|my,Maldives|mv,Malta|mt,Mexico|mx,Mongolia|mn,Montenegro|me,Myanmar|mm,Nepal|np,Netherlands|nl,New Zealand|nz,Nigeria|ng,North Korea|kp,Northern Ireland|ni,Norway|no,Oman|om,Pakistan|pk,Panama|pa,Papua New Guinea|pg,Paraguay|py,Peru|pe,Philippines|ph,Poland|pl,Portugal|pt,Qatar|qa,Reunion|re,Romania|ro,Russia|ru,San Marino|sm,Saudi Arabia|sa,Senegal|sn,Serbia|rs,Singapore|sg,Slovakia|sk,Slovenia|si,Somalia|so,South Africa|za,South Korea|kr,South Sudan|ss,Spain|es,Sri Lanka|lk,Sudan|sd,Sweden|se,Switzerland|ch,Syria|sy,Taiwan|tw,Tanzania|tz,Thailand|th,Tunisia|tn,Turkey|tr,UAE|ae,Uganda|ug,Ukraine|ua,United Kingdom|gb,Uruguay|uy,USA|us,Uzbekistan|uz,Venezuela|ve,Vietnam|vn,Yemen|ye,Zambia|zm,Zimbabwe|zw";
+(function(){
+  const sel=document.getElementById('country');
+  COUNTRY_DATA.split(',').forEach(p=>{
+    const [n,c]=p.split('|');
+    const o=document.createElement('option');
+    o.value=n; o.dataset.code=c; o.textContent=n+' ('+c.toUpperCase()+')';
+    if(n==='USA') o.selected=true;
+    sel.appendChild(o);
+  });
+})();
+
+/* ---------- course data ---------- */
+const DEFAULT_COURSES = {
+  "PMP":["pmp-certification-training","pmp"],
+  "CSM":["csm-certification-training","csm"],
+  "CSPO":["cspo-certification-training","cspo"],
+  "AI-PO":["ai-for-product-owners-microcredential-course","aipo"],
+  "A-CSPO":["a-cspo-certification-training","acspo"],
+  "A-CSM":["a-csm-certification-training","acsm"],
+  "SSM":["safe-scrum-master-certification","ssm"],
+  "Leading SAFe":["leading-safe-certification-training","leadingsafe"],
+  "SAFe POPM":["safe-product-owner-product-manager-certification","safepopm"],
+  "SAFe RTE":["safe-rte-certification","rte"],
+  "SAFe DevOps":["safe-devops-certification","safedevops"],
+  "SAFe SPC":["spc-certification-training","spc"],
+  "AI for Scrum Master":["ai-for-scrum-masters-microcredential-course","aism"],
+  "ITIL5":["itil-5-foundation-certification-training","itil"],
+  "PSM-1":["psm-certification","psm1"],
+  "PSM-AI":["psm-ai-essentials-certification-training","psmai"],
+  "PSPO-1":["pspo-certification-training","pspo1"],
+  "PSPO-AI":["pspo-ai-essentials-certification-training","pspoai"],
+  "PgMP":["program-management-professional-certification-training","pgmp"],
+  "CCBA":["ccba-certification-training","ccba"],
+  "CBAP":["cbap-certification-training","cbap"],
+  "ECBA":["ecba-certification-training","ecba"],
+  "ASPC":["advanced-spc-certification-path","aspc"],
+  "SAFe APM":["safe-agile-product-management-certification-training","safeapm"],
+  "CAPM":["capm-certification-training","capm"],
+  "PMI-ACP":["pmi-acp-certification-training","pmiacp"],
+  "CPMAI":["cpmai-certification-training","cpmai"],
+  "Prince2 F+P":["prince2-foundation-practitioner-course","prince2fp"],
+  "Prince2 F":["prince2-foundation-certification","prince2f"],
+  "Prince2 P":["prince2-practitioner-certification","prince2p"],
+  "SAFe LPM":["lean-portfolio-management-certification-training","lpm"],
+  "SASM":["safe-advanced-scrum-master-certification","sasm"],
+  "CAL1":["cal-i-certification-training","cal1"],
+  "CAL2":["cal-ii-certification-training","cal2"],
+  "PfMP":["pfmp-certification-training","pfmp"],
+  "PSPO Advance":["pspo-advanced-certification-training","pspoa"]
+};
+
+const COURSE_PATHS = {
+  "SAFe POPM": "/safe-product-owner-product-manager-certification",
+  "SASM": "/safe-advanced-scrum-master-certification#load_schedules_list",
+  "CAL1": "/cal-i-certification-training#load_schedules_list",
+  "CAL2": "/cal-ii-certification-training#load_schedules_list",
+  "PfMP": "/pfmp-certification-training#load_schedules_list",
+  "PSPO Advance": "/pspo-advanced-certification-training#load_schedules_list"
+};
+
+const SCRUM_ALLIANCE = ["CSM","CSPO","A-CSM","A-CSPO","CAL1","CAL2","AI-PO","AI for Scrum Master"];
+const ALL_COURSES_URL = "https://www.simpliaxis.com?utm_source=email&utm_medium=email&utm_campaign=all&utm_id=all";
+const COMBO_LABEL = { "AI-PO": "AI for Product Owners", "AI for Scrum Master": "AI for Scrum Masters" };
+function comboLabel(k){ return COMBO_LABEL[k] || scheduleCourseLabel(k) || k; }
+
+
+const FULLNAME = {
+  "PMP": "Project Management Professional (PMP®) Certification Training",
+  "CSM": "Certified Scrum Master® (CSM®) Certification Training",
+  "CSPO": "Certified Scrum Product Owner (CSPO®) Certification Training",
+  "A-CSM": "Advanced Certified Scrum Master (A-CSM®) Certification Training",
+  "A-CSPO": "Advanced Certified Scrum Product Owner (A-CSPO®) Certification Training",
+  "ITIL5": "ITIL 5 Foundation Certification Training",
+
+  "SAFe SPC": "AI-Empowered SAFe® 6.0 Practice Consultant (SPC) Certification Training",
+  "SSM": "AI-Empowered SAFe® Scrum Master Certification Training",
+  "Leading SAFe": "AI-Empowered Leading SAFe (6.0) Training with SAFe Agilist Certification",
+  "SAFe POPM": "AI-Empowered SAFe® Product Owner/Product Manager (POPM) Certification Training",
+  "SAFe RTE": "AI-Empowered SAFe® 6.0 Release Train Engineer (RTE) Certification Training",
+  "SAFe DevOps": "SAFe® 6.0 DevOps Certification Training",
+
+  "CAL1": "Certified Agile Leader® 1 (CAL 1™) Certification Training",
+  "CAL2": "Certified Agile Leader® 2 (CAL 2™) Certification Training",
+
+  "Prince2 F": "PRINCE2® Foundation Certification Training",
+  "Prince2 P": "PRINCE2® Practitioner Certification Training",
+  "Prince2 F+P": "PRINCE2 Foundation and Practitioner Certification Training",
+
+  "Prince 2 Agile Foundation": "PRINCE2 Agile® Foundation Certification Training",
+  "PRINCE2 Agile Practitioner": "PRINCE2 Agile® Practitioner Certification Training",
+  "PRINCE2 Agile F+P": "PRINCE2 Agile® Foundation and Practitioner Certification Training",
+
+  "AI for Scrum Master": "AI for Scrum Masters Micro-credential Course",
+  "AI-PO": "AI for Product Owners Micro-credential Training",
+
+  "CCBA": "Certification of Capability in Business Analysis™ (CCBA®) Training",
+  "CBAP": "Certified Business Analysis Professional (CBAP®) Certification Training",
+  "ECBA": "Entry Certificate in Business Analysis™ (ECBA™) Certification Training",
+
+  "ASPC": "AI-Empowered Advanced SAFe Practice Consultant (ASPC) Certification Path",
+
+  "CAPM": "Certified Associate in Project Management (CAPM®) Certification Training",
+
+  "SASM": "AI-Empowered SAFe® 6.0 Advanced Scrum Master (SASM) Certification Training",
+
+  "PSM-1": "Professional Scrum Master™ (PSM I) Certification Training",
+  "PSM-AI": "Professional Scrum Master AI Essentials Certification Training",
+
+  "PSPO-1": "Professional Scrum Product Owner™ I (PSPO) Certification Training",
+  "PSPO-AI": "Professional Scrum Product Owner–AI Essentials (PSPO-AI Essentials) Certification Training",
+
+  "PgMP": "Program Management Professional (PgMP®) Certification Training",
+
+  "SAFe APM": "SAFe® 6.0 Agile Product Management (APM) Certification Training",
+
+  "PMI-ACP": "PMI Agile Certified Practitioner (PMI-ACP)® Certification Training",
+
+  "CPMAI": "PMI-CPMAI Certification Training",
+
+  "SAFe LPM": "SAFe® 6.0 Lean Portfolio Management (LPM) Certification Training",
+
+  "PfMP": "Portfolio Management Professional (PfMP®) Certification Training",
+
+  "PSPO Advance": "Professional Scrum Product Owner (PSPO) - Advanced Course",
+
+  "SAFe for Teams": "AI-Empowered SAFe® 6.0 for Teams Certification Training"
+};
+
+const SHORT = {
+  "ITIL5":"ITIL 5","SAFe SPC":"SAFe SPC","AI-PO":"AI-PO",
+  "Prince2 F":"PRINCE2 Foundation","Prince2 P":"PRINCE2 Practitioner","Prince2 F+P":"PRINCE2 Foundation & Practitioner"
+};
+
+function scheduleCourseLabel(course){
+  if (SHORT[course]) return SHORT[course];
+  const full = FULLNAME[course];
+  if (full) return full.replace(/\s+Certification Training$/i,'').replace(/\s+Certification$/i,'').trim();
+  return String(course || '').trim();
+}
+
+/* ---------- Early Bird eligibility for manually entered combo courses ---------- */
+const COMBO_EARLY_BIRD_COURSES = {
+  // Scaled Agile
+  "SSM": ["SAFe Scrum Master"],
+  "Leading SAFe": ["SAFe Agilist", "SA", "Leading SAFe Training with SAFe Agilist"],
+  "SAFe POPM": ["POPM", "SAFe Product Owner Product Manager"],
+  "SAFe RTE": ["RTE", "SAFe Release Train Engineer"],
+  "SAFe DevOps": ["SDP", "SAFe DevOps Practitioner"],
+  "SAFe SPC": ["SPC", "SAFe Practice Consultant", "SAFe Program Consultant"],
+  "ASPC": ["Advanced SPC", "Advanced SAFe Practice Consultant"],
+  "SAFe APM": ["APM", "SAFe Agile Product Management"],
+  "SAFe LPM": ["LPM", "SAFe Lean Portfolio Management", "Lean Portfolio Management"],
+  "SASM": ["SAFe Advanced Scrum Master"],
+  "SAFe for Teams": ["SP", "SAFe Practitioner", "SAFe Teams"],
+  // PMI
+  "PMP": [], "PgMP": [], "PfMP": [], "CAPM": [], "PMI-ACP": ["PMI Agile Certified Practitioner"],
+  "CPMAI": ["PMI CPMAI", "PMI-CPMAI", "PMI Certified Professional in Managing AI"],
+  // IIBA
+  "CCBA": [], "CBAP": [], "ECBA": [],
+  // PeopleCert
+  "ITIL5": ["ITIL", "ITIL Foundation", "ITIL v5", "ITIL v5 Foundation", "ITIL 4", "ITIL 4 Foundation"],
+  "Prince2 F": ["PRINCE2", "PRINCE2 7 Foundation", "PRINCE2 Foundation 7"],
+  "Prince2 P": ["PRINCE2 7 Practitioner", "PRINCE2 Practitioner 7"],
+  "Prince2 F+P": ["PRINCE2 Foundation and Practitioner", "PRINCE2 7 Foundation & Practitioner", "PRINCE2 7 Foundation and Practitioner"]
+};
+function normalizeComboOfferName(value){
+  return String(value || '').normalize('NFKC').toLowerCase()
+    .replace(/\bai[\s-]+empowered\b/g, ' ')
+    .replace(/\b6\.0\b/g, ' ')
+    .replace(/\b(certifications?|training|course|path)\b/g, ' ')
+    .replace(/&/g, ' and ').replace(/\+/g, ' plus ')
+    .replace(/[^a-z0-9]/g, '');
+}
+function comboOfferAliases(key, extra){
+  const full = FULLNAME[key] || '';
+  return [key, SHORT[key], full, full.replace(/\([^)]*\)/g, ''), ...(extra || [])]
+    .filter(Boolean).map(normalizeComboOfferName).filter(Boolean);
+}
+const COMBO_EARLY_BIRD_ALIASES = new Set(Object.entries(COMBO_EARLY_BIRD_COURSES)
+  .flatMap(([key, extra]) => comboOfferAliases(key, extra)));
+function comboEarlyBirdEligible(names){
+  // Require every course to be eligible; mixed or unknown combos must not advertise EM20.
+  return names.length > 0 && names.every(name => COMBO_EARLY_BIRD_ALIASES.has(normalizeComboOfferName(name)));
+}
+
+/* ---------- Combo display formatting (independent of Early Bird eligibility) ---------- */
+const COMBO_DISPLAY_CODES = {
+  'SAFe LPM':'LPM', 'SAFe RTE':'RTE', 'SAFe POPM':'POPM',
+  'SAFe SPC':'SPC', 'SAFe APM':'APM', 'SAFe DevOps':'SAFe DevOps',
+  'PgMP':'PGMP', 'PfMP':'PFMP', 'ITIL5':'ITIL 5',
+  'Prince2 F':'PRINCE2 Foundation', 'Prince2 P':'PRINCE2 Practitioner',
+  'Prince2 F+P':'PRINCE2 Foundation & Practitioner',
+  'AI for Scrum Master': FULLNAME['AI for Scrum Master'], 'AI-PO':FULLNAME['AI-PO']
+};
+const COMBO_MICRO_ALIASES = {
+  'AI for Scrum Master':['AI for Scrum Master', 'AI for Scrum Masters', 'AI for Scrum Master Micro-credential', 'AI for Scrum Masters Micro-credential', 'AISM', 'AI-SM'],
+  'AI-PO':['AI for Product Owner', 'AI for Product Owners', 'AI for Product Owner Micro-credential', 'AI for Product Owners Micro-credential', 'AIPO', 'AI-PO']
+};
+function comboDisplayKey(value){
+  return String(value || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
+}
+function stripComboCertification(value){
+  return String(value || '').trim().replace(/\s+certifications?(?:\s+training)?\s*$/i,'').trim();
+}
+function formatComboCourse(value){
+  const raw = stripComboCertification(value);
+  const key = comboDisplayKey(raw);
+  for(const [course, aliases] of Object.entries(COMBO_MICRO_ALIASES)){
+    if([course, FULLNAME[course], ...aliases].some(a => comboDisplayKey(a) === key)) return FULLNAME[course];
+  }
+  for(const course of new Set([...Object.keys(FULLNAME), ...Object.keys(COURSES)])){
+    const display = COMBO_DISPLAY_CODES[course] || course;
+    const aliases = [course, display, SHORT[course], stripComboCertification(FULLNAME[course])];
+    if(aliases.some(a => a && comboDisplayKey(a) === key)) return display;
+  }
+  if(/^itil\s*\d+(?:\s+foundation)?$/i.test(raw)) return raw.toUpperCase().replace(/^(ITIL)\s*(\d+)/,'$1 $2').replace(/FOUNDATION$/,'Foundation');
+  if(/^prince2$/i.test(raw)) return 'PRINCE2';
+  if(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/i.test(raw)) return raw.toUpperCase();
+  return raw;
+}
+function joinComboCourses(names){
+  return names.length < 2 ? (names[0] || '') : names.slice(0,-1).join(', ') + ' & ' + names[names.length-1];
+}
+function comboTemplateTitle(names){
+  const formatted = names.map(formatComboCourse);
+  const groups = [];
+  let certs = [];
+  function flushCerts(){
+    if(!certs.length) return;
+    groups.push(joinComboCourses(certs) + (certs.length === 1 ? ' Certification Training' : ' Certifications Training'));
+    certs = [];
+  }
+  for(const label of formatted){
+    if(/micro[\s-]*credential/i.test(label)){
+      flushCerts(); groups.push(label);
+    }else certs.push(label);
+  }
+  flushCerts();
+  return joinComboCourses(groups);
+}
+
+/* ---------- SIGNATURE BLOCKS ---------- */
+const SIGN = {
+  "USA":"Regards,<br><b>Team Support<br>USA - +1-361-998-9988<br>CAN - +1-249-500-3143</b>",
+  "APAC":"Regards,<br><b>Team Support<br>Business Manager<br>+61-272025160 | +65-31592313</b>",
+  "India":"Regards,<br><b>Team Support<br>Business Manager<br>+91 9611723780 | +61-272025160</b>",
+  "MEA":"Regards,<br><b>Team Support<br>Business Manager<br>+44-1414890048 | +91 9611710069</b>",
+  "Europe":"Regards,<br><b>Team Support<br>Business Manager<br>+44-1414890048 | +91 9611710069</b>"
+};
+const SIGN_TXT = {
+  "USA":"Regards,\nTeam Support\nUSA - +1-361-998-9988\nCAN - +1-249-500-3143",
+  "APAC":"Regards,\nTeam Support\nBusiness Manager\n+61-272025160 | +65-31592313",
+  "India":"Regards,\nTeam Support\nBusiness Manager\n+91 9611723780 | +61-272025160",
+  "MEA":"Regards,\nTeam Support\nBusiness Manager\n+44-1414890048 | +91 9611710069",
+  "Europe":"Regards,\nTeam Support\nBusiness Manager\n+44-1414890048 | +91 9611710069"
+};
+
+/* ---------- searchable course dropdown ---------- */
+let courseActive = -1;
+function courseSearchText(k){
+  const c = (typeof COURSES!=='undefined' && COURSES[k]) ? COURSES[k][0].replace(/-/g,' ') : '';
+  return (k+' '+(FULLNAME[k]||'')+' '+comboLabel(k)+' '+c).toLowerCase();
+}
+function syncCourseInput(){
+  const inp=document.getElementById('courseSearch'), clr=document.getElementById('courseClear');
+  inp.value = cSel.value || '';
+  clr.style.display = inp.value ? 'block' : 'none';
+}
+function renderCourseDropdown(filter){
+  const dd=document.getElementById('courseDropdown');
+  const q=(filter||'').trim().toLowerCase();
+  const terms=q.split(/\s+/).filter(Boolean);
+  const rank=k=>{ const l=k.toLowerCase(); return l===q?0 : l.startsWith(q)?1 : 2; };
+  const keys=Object.keys(COURSES)
+    .filter(k=>{ const t=courseSearchText(k); return terms.every(w=>t.includes(w)); })
+    .sort((a,b)=>(q?rank(a)-rank(b):0)||a.localeCompare(b));
+  dd.innerHTML=''; courseActive=-1;
+  if(!keys.length){
+    const e=document.createElement('div'); e.className='course-empty'; e.textContent='No matching course'; dd.appendChild(e); return;
+  }
+  keys.forEach(k=>{
+    const it=document.createElement('div');
+    it.className='course-item'+(k===cSel.value?' selected':'');
+    it.dataset.key=k; it.setAttribute('role','option');
+    it.textContent=k;
+    if(FULLNAME[k]){ const sm=document.createElement('small'); sm.textContent=FULLNAME[k]; it.appendChild(sm); }
+    it.addEventListener('mousedown',ev=>{ ev.preventDefault(); pickCourse(k); });
+    dd.appendChild(it);
+  });
+}
+function openCourseDropdown(showAll){
+  const inp=document.getElementById('courseSearch'), dd=document.getElementById('courseDropdown');
+  renderCourseDropdown(showAll ? '' : inp.value);
+  dd.classList.add('open'); inp.setAttribute('aria-expanded','true');
+  if(showAll){ const sel=dd.querySelector('.course-item.selected'); if(sel) sel.scrollIntoView({block:'nearest'}); }
+}
+function closeCourseDropdown(){
+  document.getElementById('courseDropdown').classList.remove('open');
+  document.getElementById('courseSearch').setAttribute('aria-expanded','false');
+  courseActive=-1;
+}
+function pickCourse(k){
+  closeCourseDropdown();
+  if(!COURSES[k]) { syncCourseInput(); return; }
+  const changed = cSel.value!==k;
+  cSel.value=k;
+  syncCourseInput();
+  if(changed) cSel.dispatchEvent(new Event('change',{bubbles:true}));
+}
+function moveCourseActive(d){
+  const items=[...document.querySelectorAll('#courseDropdown .course-item')];
+  if(!items.length) return;
+  if(courseActive>=0 && items[courseActive]) items[courseActive].classList.remove('active');
+  courseActive=Math.min(Math.max(courseActive+d,0),items.length-1);
+  items[courseActive].classList.add('active');
+  items[courseActive].scrollIntoView({block:'nearest'});
+}
+function initCourseCombo(){
+  const inp=document.getElementById('courseSearch'), clr=document.getElementById('courseClear'), arrow=document.getElementById('courseArrow'), dd=document.getElementById('courseDropdown');
+  inp.addEventListener('focus',()=>{ inp.select(); openCourseDropdown(true); });
+  inp.addEventListener('click',()=>{ if(!dd.classList.contains('open')) openCourseDropdown(true); });
+  inp.addEventListener('input',()=>{
+    clr.style.display = inp.value ? 'block' : 'none';
+    openCourseDropdown(false);
+  });
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){ e.preventDefault(); if(!dd.classList.contains('open')) openCourseDropdown(false); else moveCourseActive(1); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); moveCourseActive(-1); }
+    else if(e.key==='Enter'){
+      e.preventDefault();
+      const items=[...dd.querySelectorAll('.course-item')];
+      const target = items[courseActive] || items[0];
+      if(target) pickCourse(target.dataset.key);
+    }
+    else if(e.key==='Escape'){ closeCourseDropdown(); syncCourseInput(); inp.blur(); }
+    else if(e.key==='Tab'){ closeCourseDropdown(); syncCourseInput(); }
+  });
+  inp.addEventListener('blur',()=>{ closeCourseDropdown(); syncCourseInput(); });
+  arrow.addEventListener('mousedown',e=>{
+    e.preventDefault();
+    if(dd.classList.contains('open')) closeCourseDropdown(); else { inp.focus(); openCourseDropdown(true); }
+  });
+  clr.addEventListener('mousedown',e=>{
+    e.preventDefault();
+    inp.value=''; clr.style.display='none'; inp.focus(); openCourseDropdown(false);
+  });
+}
+
+/* ---------- custom courses ---------- */
+const STORAGE_KEY = 'simpliaxis_custom_courses_v1';
+let CUSTOM_COURSES = Object.create(null);
+let COURSES = {...DEFAULT_COURSES, ...CUSTOM_COURSES};
+const cSel=document.getElementById('course');
+function loadCustomCourses(){
+  try { const v=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'); return v && typeof v==='object' && !Array.isArray(v) ? v : {}; }
+  catch(_){ return {}; }
+}
+function populateCourses(selected){
+  COURSES = {...DEFAULT_COURSES, ...CUSTOM_COURSES};
+  cSel.innerHTML='';
+  Object.keys(COURSES).sort((a,b)=>a.localeCompare(b)).forEach(k=>{
+    const o=document.createElement('option'); o.value=k; o.textContent=k; cSel.appendChild(o);
+  });
+  cSel.value = selected && Object.hasOwn(COURSES,selected) ? selected : 'ITIL5';
+  syncCourseInput();
+  renderCourseDropdown('');
+  refresh();
+}
+function selectSharedCourse(name){
+  populateCourses(name);
+  cSel.dispatchEvent(new Event('change',{bubbles:true}));
+}
+async function addCourse(){
+  const name=document.getElementById('newCourseName').value.trim();
+  const slug=document.getElementById('newCourseSlug').value.trim().replace(/^\/+|\/+$/g,'');
+  const param=document.getElementById('newCourseParam').value.trim();
+  const status=document.getElementById('courseManagerStatus');
+  if(!name || !slug || !param){ status.textContent='Please fill in all three fields.'; return; }
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !/^[a-zA-Z0-9_-]+$/.test(param)){ status.textContent='Check the course slug and tracking parameter.'; return; }
+  try {
+    await sharedWrite('/api/custom-courses','POST',{name,slug,param});
+    selectSharedCourse(name);
+    ['newCourseName','newCourseSlug','newCourseParam'].forEach(id=>document.getElementById(id).value='');
+    status.textContent='Course saved online. Available to everyone using this URL.';
+  } catch(e){ status.textContent=e.message; }
+}
+async function removeCustomCourse(){
+  const name=cSel.value, status=document.getElementById('courseManagerStatus');
+  if(!Object.hasOwn(CUSTOM_COURSES,name)){ status.textContent='Select a custom course first. Built-in courses cannot be removed.'; return; }
+  if(!confirm('Remove "'+name+'" for everyone?')) return;
+  try {
+    await sharedWrite('/api/custom-courses','DELETE',{name});
+    status.textContent='Custom course removed for everyone.';
+  } catch(e){ status.textContent=e.message; }
+}
+
+/* ---------- sales persons (same name allowed in different regions) ---------- */
+const MAIL_DOMAIN = 'simpliaxis.com';
+const SALES_KEY = 'simpliaxis_salespeople_v1';
+const SALES_REGION_KEY = 'simpliaxis_salesperson_regions_v1';
+const SALES_ENTRIES_KEY = 'simpliaxis_sales_entries_v2';
+const SALES_API = '/api/sales-entries';   // shared Flask/Redis directory
+const REGION_OPTIONS = ['USA','India','APAC','MEA','Europe'];
+const REGION_LABEL = {'USA':'USA','India':'India','APAC':'APAC','MEA':'MEA','Europe':'Europe'};
+const REGION_SHORT = {'USA':'USA','India':'India','APAC':'APAC','MEA':'MEA','Europe':'Europe'};
+const REGION_CLASS = {'USA':'r-usa','India':'r-india','APAC':'r-apac','MEA':'r-mea','Europe':'r-europe'};
+
+const DEFAULT_SALES_REGIONS = {
+  "Vidya":"India","Yash":"India","Sunil":"India","Abhishek":"India",
+  "Akhilesh":"MEA",
+  "Sampoorna":"USA","Ahamed":"USA","Vaibhav":"USA","Debendra":"USA"
+};
+const DEFAULT_SALES = Object.keys(DEFAULT_SALES_REGIONS);
+
+function loadSales(){
+  try { const v=JSON.parse(localStorage.getItem(SALES_KEY)||'null'); if(Array.isArray(v)&&v.length) return v.filter(x=>typeof x==='string'&&x.trim()); }
+  catch(_){}
+  return DEFAULT_SALES.slice();
+}
+function loadSalesRegions(){
+  try { const v=JSON.parse(localStorage.getItem(SALES_REGION_KEY)||'{}'); return v && typeof v==='object' && !Array.isArray(v) ? v : {}; }
+  catch(_){ return {}; }
+}
+function loadEntries(){
+  try {
+    const v=JSON.parse(localStorage.getItem(SALES_ENTRIES_KEY)||'null');
+    if(Array.isArray(v)){
+      const ok=v.map(e=>e && e.region==='India/APAC' ? {...e,region:'India'} : e).filter(e=>e&&typeof e.name==='string'&&e.name.trim()&&REGION_OPTIONS.includes(e.region));
+      return ok;
+    }
+  } catch(_){}
+  const regs={...DEFAULT_SALES_REGIONS, ...loadSalesRegions()};
+  return loadSales().map(n=>({name:n, region:regs[n]==='India/APAC'?'India':(regs[n]||'India')}));
+}
+let SALES_ENTRIES = Object.entries(DEFAULT_SALES_REGIONS).map(([name,region])=>({name,region}));
+const sSel = document.getElementById('sales');
+
+function keyOf(e){ return e.name+'|'+e.region; }
+function nameOfKey(k){ return String(k||'').split('|')[0]; }
+function regionOfKey(k){ return String(k||'').split('|')[1]||''; }
+function sortedEntries(){
+  return SALES_ENTRIES.slice().sort((a,b)=>a.name.localeCompare(b.name)||a.region.localeCompare(b.region));
+}
+
+function applySalesRegion(key){
+  const box = document.getElementById('regionDisplay');
+  const region = regionOfKey(key);
+  if(key && REGION_OPTIONS.includes(region)){
+    document.getElementById('region').value = region;
+    document.getElementById('selectedRegion').textContent = REGION_LABEL[region] + ' Region';
+    box.style.display = 'block';
+  } else {
+    box.style.display = 'none';
+  }
+  generate();
+}
+
+/* ---- Shared directory: one poll for both lists; no local-only writes ---- */
+let directoryEpoch = 0, pollBusy = false, writeBusy = false;
+function setLiveBadge(on, tip){
+  for(const id of ['salesLiveBadge','courseLiveBadge']){
+    const el=document.getElementById(id);
+    el.className='live-badge '+(on?'on':'off');
+    el.textContent=on?'● LIVE':'○ Offline';
+    el.title=tip || (on?'Shared database connected':'Showing last known data; changes require the server.');
+  }
+}
+function applyDirectory(data){
+  if(!Array.isArray(data.entries) || !data.courses || typeof data.courses!=='object' || Array.isArray(data.courses)) throw new Error('Invalid shared directory response.');
+  const entries=data.entries.filter(e=>e && typeof e.name==='string' && REGION_OPTIONS.includes(e.region));
+  const before=sSel.value;
+  if(JSON.stringify(entries)!==JSON.stringify(SALES_ENTRIES)){
+    SALES_ENTRIES=entries;
+    populateSales(before);
+    if(before!==sSel.value) applySalesRegion(sSel.value);
+  }
+  const custom=Object.assign(Object.create(null),data.courses);
+  if(JSON.stringify(custom)!==JSON.stringify(CUSTOM_COURSES)){
+    const selected=cSel.value, previous=JSON.stringify(COURSES[selected]);
+    CUSTOM_COURSES=custom;
+    const search=document.getElementById('courseSearch');
+    const typing=document.activeElement===search && document.getElementById('courseDropdown').classList.contains('open');
+    const filter=search.value;
+    populateCourses(selected);
+    if(typing){ search.value=filter; renderCourseDropdown(filter); }
+    if(selected!==cSel.value || previous!==JSON.stringify(COURSES[cSel.value])){
+      cSel.dispatchEvent(new Event('change',{bubbles:true}));
+    } else generate();
+  }
+}
+async function directoryRequest(path, method='GET', body){
+  const options={method,cache:'no-store',signal:AbortSignal.timeout(12000),headers:{}};
+  if(method!=='GET'){
+    options.headers['Content-Type']='application/json';
+    options.body=JSON.stringify(body||{});
+  }
+  let response;
+  try { response=await fetch(path,options); }
+  catch(_){ throw new Error('Cannot reach the shared server. No offline change was saved. Refresh to verify before retrying.'); }
+  let data={}; try { data=await response.json(); } catch(_){}
+  if(!response.ok){ const e=new Error(data.error||('Shared server error: HTTP '+response.status)); e.status=response.status; throw e; }
+  return data;
+}
+async function syncSales(){
+  if(pollBusy || writeBusy) return;
+  pollBusy=true; const epoch=directoryEpoch;
+  try {
+    const data=await directoryRequest('/api/shared-directory');
+    if(epoch!==directoryEpoch || writeBusy) return;
+    applyDirectory(data); setLiveBadge(true);
+  } catch(e){ if(epoch===directoryEpoch && !writeBusy) setLiveBadge(false,e.message); }
+  finally { pollBusy=false; }
+}
+async function sharedWrite(path,method,body){
+  if(writeBusy) throw new Error('Another update is in progress. Try again.');
+  writeBusy=true; directoryEpoch++;
+  try {
+    const data=await directoryRequest(path,method,body);
+    applyDirectory(data); setLiveBadge(true); return data;
+  } catch(e){
+    if(!e.status || e.status>=500) setLiveBadge(false,e.message);
+    throw e;
+  } finally { writeBusy=false; syncSales(); }
+}
+function salesApi(method,body){ return sharedWrite(SALES_API,method,body); }
+function populateSales(selected){
+  const keep = selected || sSel.value;
+  sSel.innerHTML='';
+  const ph=document.createElement('option'); ph.value=''; ph.textContent='Select Sales Person'; sSel.appendChild(ph);
+  sortedEntries().forEach(e=>{
+    const o=document.createElement('option');
+    o.value=keyOf(e);
+    o.textContent=e.name+' ('+REGION_SHORT[e.region]+')';
+    sSel.appendChild(o);
+  });
+  sSel.value = SALES_ENTRIES.some(e=>keyOf(e)===keep) ? keep : '';
+  renderSalesList();
+}
+
+function renderSalesList(){
+  const box=document.getElementById('salesList'); if(!box) return;
+  const counts={'India':0,'APAC':0,'MEA':0,'Europe':0,'USA':0};
+  SALES_ENTRIES.forEach(e=>{ counts[e.region]++; });
+  document.getElementById('salesStats').innerHTML =
+      '<div class="sm-stat all"><b>'+SALES_ENTRIES.length+'</b><span>Total Sales</span></div>'
+    + '<div class="sm-stat india"><b>'+counts['India']+'</b><span>India</span></div>'
+    + '<div class="sm-stat apac"><b>'+counts['APAC']+'</b><span>APAC</span></div>'
+    + '<div class="sm-stat mea"><b>'+counts['MEA']+'</b><span>MEA</span></div>'
+    + '<div class="sm-stat europe"><b>'+counts['Europe']+'</b><span>Europe</span></div>'
+    + '<div class="sm-stat usa"><b>'+counts['USA']+'</b><span>USA</span></div>';
+  box.innerHTML='';
+  if(!SALES_ENTRIES.length){
+    const e=document.createElement('div'); e.className='sm-empty'; e.textContent='No sales persons added'; box.appendChild(e); return;
+  }
+  sortedEntries().forEach(entry=>{
+    const row=document.createElement('div'); row.className='sm-row';
+    const nm=document.createElement('b'); nm.textContent=entry.name;
+    const reg=document.createElement('select');
+    reg.setAttribute('aria-label','Region for '+entry.name);
+    REGION_OPTIONS.forEach(r=>{ const o=document.createElement('option'); o.value=r; o.textContent=REGION_LABEL[r]; reg.appendChild(o); });
+    reg.value = entry.region;
+    reg.className = REGION_CLASS[reg.value];
+    reg.addEventListener('change',async()=>{
+      const status=document.getElementById('salesManagerStatus');
+      const newRegion=reg.value, oldRegion=entry.region, nm0=entry.name;
+      if(SALES_ENTRIES.some(e=>e!==entry && e.name.toLowerCase()===nm0.toLowerCase() && e.region===newRegion)){
+        status.textContent=nm0+' already exists in '+REGION_LABEL[newRegion]+'.';
+        reg.value=oldRegion; return;
+      }
+      const wasSelected=sSel.value===nm0+'|'+oldRegion;
+      try {
+        await salesApi('PATCH',{name:nm0,region:oldRegion,new_region:newRegion,email:entry.email||''});
+        status.textContent=nm0+' moved to '+REGION_LABEL[newRegion]+' - updated for everyone.';
+      } catch(e){
+        status.textContent=e.message; reg.value=oldRegion; return;
+      }
+      populateSales(wasSelected ? nm0+'|'+newRegion : sSel.value);
+      if(wasSelected) applySalesRegion(nm0+'|'+newRegion);
+    });
+    const del=document.createElement('button');
+    del.type='button'; del.className='sm-del'; del.textContent='Delete';
+    del.onclick=()=>removeSalesperson(entry);
+    const em=document.createElement('input'); em.type='email'; em.value=entry.email||'';
+    em.placeholder=salesEmailDefault(entry.name); em.setAttribute('aria-label','Email for '+entry.name);
+    em.addEventListener('change',async()=>{
+      const status=document.getElementById('salesManagerStatus'); const v=em.value.trim();
+      if(v && !EMAIL_RE.test(v)){ status.textContent='Enter a valid email address.'; em.value=entry.email||''; return; }
+      try{
+        await salesApi('PATCH',{name:entry.name,region:entry.region,new_region:entry.region,email:v});
+        status.textContent=entry.name+' email '+(v?'saved: '+v:'cleared (will use '+salesEmailDefault(entry.name)+')')+' - updated for everyone.';
+      }catch(e){ status.textContent=e.message; em.value=entry.email||''; }
+    });
+    const c2=document.createElement('div'); c2.appendChild(reg);
+    const c2b=document.createElement('div'); c2b.appendChild(em);
+    const c3=document.createElement('div'); c3.appendChild(del);
+    row.append(nm,c2,c2b,c3); box.appendChild(row);
+  });
+}
+
+async function addSalesperson(){
+  const inp=document.getElementById('newSalesName');
+  const status=document.getElementById('salesManagerStatus');
+  const name=inp.value.trim().replace(/^@+/,'').replace(/[|]/g,'').replace(/\s+/g,' ');
+  const region=document.getElementById('newSalesRegion').value;
+  const emailInp=document.getElementById('newSalesEmail'); const email=emailInp.value.trim();
+  if(!name){ status.textContent='Please enter name.'; return; }
+  if(email && !EMAIL_RE.test(email)){ status.textContent='Enter a valid email address (or leave it blank).'; return; }
+  const sameName=SALES_ENTRIES.filter(e=>e.name.toLowerCase()===name.toLowerCase());
+  const existing=sameName.find(e=>e.region===region);
+  if(existing && email){
+    try {
+      await salesApi('PATCH',{name:existing.name,region,new_region:region,email});
+      const key=existing.name+'|'+region;
+      populateSales(key); applySalesRegion(key); inp.value=''; emailInp.value='';
+      status.textContent=existing.name+' email saved for everyone: '+email;
+    } catch(e){ status.textContent=e.message; }
+    return;
+  }
+  if(sameName.some(e=>e.region===region)){
+    status.textContent=sameName[0].name+' is already added for '+REGION_LABEL[region]+'. Choose a different region to add the same name again.';
+    return;
+  }
+  try {
+    const d=await salesApi('POST',{name,region,email});
+    const saved=d.entries.find(e=>e.name.toLowerCase()===name.toLowerCase()&&e.region===region);
+    const finalName=saved ? saved.name : name;
+    const key=finalName+'|'+region;
+    populateSales(key); applySalesRegion(key); inp.value=''; emailInp.value='';
+    status.textContent=finalName+' ('+REGION_LABEL[region]+') added for everyone.';
+  } catch(e){ status.textContent=e.message; }
+}
+
+async function removeSalesperson(entry){
+  if(!confirm('Delete "'+entry.name+' ('+REGION_LABEL[entry.region]+')"?')) return;
+  const status=document.getElementById('salesManagerStatus');
+  const key=keyOf(entry), wasSelected=sSel.value===key;
+  try {
+    await salesApi('DELETE',{name:entry.name,region:entry.region});
+    status.textContent=entry.name+' ('+REGION_LABEL[entry.region]+') removed for everyone.';
+  } catch(e){ status.textContent=e.message; }
+}
+
+populateSales();
+populateCourses('ITIL5');
+initCourseCombo();
+
+/* ---------- helpers ---------- */
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function cc(){
+  const el=document.getElementById('country');
+  return el && el.selectedOptions.length ? (el.selectedOptions[0].dataset.code || '') : '';
+}
+function url(){
+  const c=COURSES[cSel.value]; if(!c) return '';
+  const path = COURSE_PATHS[cSel.value] || `/schedules/${c[0]}`;
+  const cleanPath = path.split('#')[0];
+  const hash = path.includes('#') ? '#' + path.split('#').slice(1).join('#') : '';
+  const code = cc();
+  const localizedPath = code && !new RegExp('^/' + code + '/').test(cleanPath)
+    ? `/${code}${cleanPath.startsWith('/') ? cleanPath : '/' + cleanPath}`
+    : cleanPath;
+  const params = new URLSearchParams({utm_source:'email',utm_medium:'email',utm_campaign:c[1],utm_id:c[1]});
+  return `https://www.simpliaxis.com${localizedPath}?${params.toString()}${hash}`;
+}
+
+function refresh(){
+  document.getElementById('ccHint').textContent='→ country code: '+(cc()||'??')+' · The fetched page is checked against this country.';
+  const u=url();
+  document.getElementById('schedLink').innerHTML=u
+    ? `<a href="${u}" target="_blank" class="live-btn">🔗 Open Live Schedule Page</a>` : '';
+}
+
+['country','course'].forEach(id=>{
+  const el=document.getElementById(id);
+  el.addEventListener('input',refresh); el.addEventListener('change',refresh);
+});
+
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function addBiz(baseStr,n,forceThuFri){
+  const d=new Date(baseStr+'T00:00:00');
+  let added=0;
+  while(added<n){ d.setDate(d.getDate()+1); const w=d.getDay(); if(w!==0&&w!==6) added++; }
+  if(forceThuFri){ while(d.getDay()!==4 && d.getDay()!==5) d.setDate(d.getDate()+1); }
+  return `${String(d.getDate()).padStart(2,'0')}-${MON[d.getMonth()]}-${d.getFullYear()}`;
+}
+function normSched(v){ return v.split('|').map(s=>s.trim()).filter(Boolean).join(' |'); }
+
+/* ---------- schedule picker ---------- */
+let FETCHED_SCHEDULES = [];
+let FETCH_SEQ = 0;
+function renderSchedPicker(list, types){
+  FETCHED_SCHEDULES = list.slice();
+  types = Array.isArray(types) ? types : [];
+  const TAG = {weekday:'Weekday', weekend:'Weekend', mixed:'Weekday + Weekend'};
+  const box = document.getElementById('schedPicker');
+  if(!FETCHED_SCHEDULES.length){ box.className=''; box.innerHTML=''; return; }
+  box.className = 'show';
+  box.innerHTML =
+    '<div class="sp-head"><span>Select schedules to include</span>'
+    + '<span class="sp-links"><a onclick="pickAllSchedules(true)">Select all</a>'
+    + '<a onclick="pickAllSchedules(false)">Clear</a></span></div>'
+    + FETCHED_SCHEDULES.map((t,i)=>
+        '<label class="sp-opt"><input type="checkbox" class="sp-chk" data-i="'+i+'"><span>'+esc(t)+'</span>'
+        + (TAG[types[i]] ? '<span class="sp-tag '+types[i]+'">'+TAG[types[i]]+'</span>' : '')
+        + '</label>'
+      ).join('');
+  box.querySelectorAll('.sp-chk').forEach(c=>c.addEventListener('change',applyPickedSchedules));
+}
+function applyPickedSchedules(){
+  const picked = [...document.querySelectorAll('#schedPicker .sp-chk')]
+    .filter(c=>c.checked).map(c=>FETCHED_SCHEDULES[+c.dataset.i]);
+  document.getElementById('sched').value = picked.join(' | ');
+  generate();
+}
+function pickAllSchedules(on){
+  document.querySelectorAll('#schedPicker .sp-chk').forEach(c=>c.checked=on);
+  applyPickedSchedules();
+}
+function syncPickerFromInput(){
+  const parts = document.getElementById('sched').value.split('|').map(x=>x.trim()).filter(Boolean);
+  document.querySelectorAll('#schedPicker .sp-chk').forEach(c=>{
+    c.checked = parts.includes(FETCHED_SCHEDULES[+c.dataset.i]);
+  });
+}
+
+/* silent=true -> background refresh: keeps the user's ticks, never shows errors, never wipes anything */
+async function fetchLiveSchedules(silent){
+  silent = silent === true;
+  const status = document.getElementById('scheduleStatus');
+  const country = document.getElementById('country').value.trim();
+  const course = cSel.value;
+  const courseData = COURSES[course];
+  const seq = ++FETCH_SEQ;
+
+  if(!courseData){ if(!silent){ status.className='hint error'; status.textContent='Please select a valid course first.'; } return; }
+  if(!cc()){ if(!silent){ status.className='hint error'; status.textContent='Please choose a country from the dropdown.'; } return; }
+
+  if(!silent){ status.className='hint'; status.textContent='Checking the live SimpliAxis schedule page...'; }
+
+  try{
+    const officialPath = COURSE_PATHS[course] || `/schedules/${courseData[0]}`;
+    const params = new URLSearchParams({ course, country, slug: courseData[0], path: officialPath.split('#')[0], _: Date.now() });
+    const response = await fetch('/api/live-schedules?' + params.toString(), { cache:'no-store', headers:{'Accept':'application/json'} });
+    if(!response.ok){
+      let message = 'Live schedule request failed (HTTP ' + response.status + ').';
+      try{ const problem = await response.json(); if(problem && problem.error) message = problem.error; }catch(_){}
+      throw new Error(message);
+    }
+    const data = await response.json();
+    if(seq !== FETCH_SEQ) return;
+
+    const schedules = Array.isArray(data.schedules) ? data.schedules : [];
+    const types = Array.isArray(data.schedule_types) ? data.schedule_types : [];
+    if(schedules.length) detectScheduleChanges(course,country,schedules,types);
+
+    // What the user had ticked, and which of those came from the website
+    const prevParts = document.getElementById('sched').value.split('|').map(x=>x.trim()).filter(Boolean);
+    const oldFetched = new Set(FETCHED_SCHEDULES);
+    const removed = prevParts.filter(p => oldFetched.has(p) && !schedules.includes(p));
+    const keepParts = prevParts.filter(p => !removed.includes(p));
+
+    if(!schedules.length){
+      if(silent) return;   // a failed background check must not wipe the list
+      renderSchedPicker([]);
+      document.getElementById('sched').value = keepParts.filter(p=>!oldFetched.has(p)).join(' | ');
+      generate();
+      status.className = 'hint error';
+      status.textContent = data.message || 'No upcoming schedules were found. Use Open Live Schedule Page to check the website.';
+      return;
+    }
+
+    renderSchedPicker(schedules, types);
+    document.getElementById('sched').value = keepParts.join(' | ');
+    syncPickerFromInput();
+    generate();
+
+    const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    status.className = 'hint success';
+    status.textContent = 'Loaded ' + schedules.length + (data.total_results ? ' of ' + data.total_results : '')
+      + ' upcoming schedule(s) (checked ' + t + '). Tick the ones to include in the email.'
+      + (data.total_results && schedules.length < data.total_results ? ' The website lists more - open the live page for the rest.' : '');
+    if(removed.length){
+      status.className = 'hint error';
+      status.textContent = '⚠ Removed or changed on the website and unticked: ' + removed.join(', ') + '. ' + status.textContent;
+    }
+  }catch(err){
+    if(silent) return;
+    status.className = 'hint error';
+    status.textContent = (err && err.message ? err.message : 'Could not fetch live schedules.')
+      + ' You can still enter dates manually or open the live schedule page.';
+  }
+}
+
+/* ---------- live schedule change popups ---------- */
+const SNAP_KEY='simpliaxis_sched_snap_v1';
+function lsGet(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(_){ return d; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }
+function schedDates(label){ return String(label).split(' (')[0]; }          // "Nov-21 - Dec-13"
+function detectScheduleChanges(course,country,list,types){
+  const snaps=lsGet(SNAP_KEY,{}), key=course+'|'+country;
+  const now=list.map((l,i)=>({d:schedDates(l),label:l,type:(types&&types[i])||''}));
+  const old=snaps[key];
+  snaps[key]={t:Date.now(),items:now};
+  lsSet(SNAP_KEY,snaps);
+  if(!old) return;                                  // first look at this course+country: just remember it
+  const oldMap=new Map(old.items.map(x=>[x.d,x])), newMap=new Map(now.map(x=>[x.d,x]));
+  const changes=[];
+  now.forEach(x=>{
+    const o=oldMap.get(x.d);
+    if(!o) changes.push({kind:'new',text:'New batch: '+x.label+(x.type?' ('+x.type+')':'')});
+    else if(o.label!==x.label||o.type!==x.type) changes.push({kind:'changed',text:'Changed: '+o.label+(o.type?' ('+o.type+')':'')+'  →  '+x.label+(x.type?' ('+x.type+')':'')});
+  });
+  old.items.forEach(o=>{ if(!newMap.has(o.d)) changes.push({kind:'removed',text:'Removed from website: '+o.label}); });
+  if(changes.length) showUpdatePopup(course,country,changes);
+}
+function showUpdatePopup(course,country,changes){
+  let box=document.getElementById('toastBox');
+  if(!box){ box=document.createElement('div'); box.id='toastBox'; box.setAttribute('role','status'); box.setAttribute('aria-live','polite'); document.body.appendChild(box); }
+  const t=document.createElement('div'); t.className='toast';
+  const head=document.createElement('div'); head.className='toast-head';
+  const title=document.createElement('span'); title.textContent='🔔 Schedule updated on SimpliAxis';
+  const x=document.createElement('button'); x.type='button'; x.className='toast-close'; x.setAttribute('aria-label','Close'); x.textContent='×';
+  x.onclick=()=>t.remove();
+  head.append(title,x);
+  const sub=document.createElement('div'); sub.className='toast-sub';
+  sub.textContent=course+' · '+country+' · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  t.append(head,sub);
+  changes.forEach(c=>{
+    const r=document.createElement('div'); r.className='toast-row';
+    const k=document.createElement('span'); k.className='toast-kind '+c.kind; k.textContent=c.kind.toUpperCase();
+    const s=document.createElement('span'); s.textContent=c.text;
+    r.append(k,s); t.appendChild(r);
+  });
+  box.prepend(t);                                   // stays until the user closes it
+  notifyDesktop(course,country,changes);
+  while(box.children.length>4) box.lastChild.remove();
+}
+
+/* ---------- browser (desktop) notifications ---------- */
+function alertState(){
+  const b=document.getElementById('alertBtn'); if(!b) return;
+  if(!('Notification' in window)){ b.textContent='🔔 Alerts n/a'; b.title='This browser does not support notifications'; return; }
+  b.textContent = Notification.permission==='granted' ? '🔔 Alerts ON' : (Notification.permission==='denied' ? '🔕 Alerts blocked' : '🔔 Alerts');
+  if(Notification.permission==='denied') b.title='Notifications are blocked. Allow them in the browser site settings (lock icon in the address bar).';
+}
+function enableAlerts(){
+  if(!('Notification' in window)){ note('This browser does not support notifications.'); return; }
+  if(Notification.permission==='denied'){ note('Notifications are blocked for this site. Click the lock icon in the address bar and allow Notifications.'); return; }
+  if(Notification.permission==='granted'){ note('Browser alerts are ON. You will be notified when a SimpliAxis schedule changes (the page must stay open).'); return; }
+  Notification.requestPermission().then(()=>{ alertState(); if(Notification.permission==='granted') note('Browser alerts are ON. You will be notified when a SimpliAxis schedule changes (the page must stay open).'); });
+}
+function notifyDesktop(course,country,changes){
+  try{
+    if(!('Notification' in window) || Notification.permission!=='granted') return;
+    const body=course+' · '+country+'\n'+changes.slice(0,3).map(c=>c.text).join('\n')+(changes.length>3?'\n…and '+(changes.length-3)+' more':'');
+    const n=new Notification('SimpliAxis schedule updated',{body,tag:'simpliaxis-'+course+'-'+country});
+    n.onclick=()=>{ window.focus(); n.close(); };
+  }catch(_){}
+}
+alertState();
+
+/* ---------- email generation ---------- */
+let HTML_OUT='', TEXT_OUT='';
+
+function generate(){
+  const rawName = document.getElementById('name').value.trim();
+  const firstName = rawName.split(/\s+/)[0] || 'Customer';
+  const name = firstName.charAt(0).toLocaleUpperCase() + firstName.slice(1).toLocaleLowerCase();
+  const course= cSel.value;
+  const salesRaw = nameOfKey(document.getElementById('sales').value).trim();
+  const sales = salesRaw || 'Sales';
+
+  const schedRaw = document.getElementById('sched').value.trim();
+  let sched      = schedRaw ? normSched(schedRaw) : 'Please check the live schedule';
+  const region   = document.getElementById('region').value;
+  const base     = document.getElementById('base').value || todayISO();
+  const numbered = document.getElementById('numbered').checked;
+  const force    = document.getElementById('thufri').checked;
+  const useBase  = document.getElementById('usebase').checked;
+
+  const comboOn = document.getElementById('comboToggle').getAttribute('aria-expanded') === 'true';
+  const manualCourses = comboOn ? document.getElementById('comboManual').value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean) : [];
+  const comboNames = manualCourses;
+  const isCombo = comboOn && comboNames.length > 0;
+
+  const full  = isCombo ? comboTemplateTitle(comboNames)
+                        : (FULLNAME[course] || (course+' Certification Training'));
+  const short = course;
+  const schedulePrefix = !isCombo ? (FULLNAME[course] || '').replace(/\s+Certification Training$/i, '').trim() : '';
+  if (schedulePrefix && sched.toLowerCase().startsWith(schedulePrefix.toLowerCase() + ':')) {
+    sched = sched.slice(schedulePrefix.length + 1).trim();
+  }
+  const isSA  = SCRUM_ALLIANCE.includes(course);
+  const showEarlyBird = isCombo ? comboEarlyBirdEligible(comboNames) : !isSA;
+  const enrollUrl = isCombo ? ALL_COURSES_URL : url();
+  const n     = i => numbered ? (i+'. ') : '';
+
+  const until = useBase ? fmtBase(base) : addBiz(base,10,force);
+
+  const B=s=>`<b>${esc(s)}</b>`;
+  const fullH=B(full), salesH=B(sales);
+
+  const H=[];
+  const div = s => H.push(`<div>${s}</div>`);
+  const br  = () => H.push('<div><br></div>');
+
+  div(`Dear ${esc(name)},`); br();
+  div('Greetings!'); br();
+  div(`Thank you for your interest in our ${fullH}.`); br();
+  div(`Your query is being forwarded to my colleague <b>${esc(sales)} (In cc)</b> who will be assisting you further. Meanwhile, Please share the details below so that we can provide you with complete information and the best offers.`);
+  br();
+  div(`${n(1)}Participant count (If you have a group, we have exclusive offers):`);
+  div(isCombo
+    ? `${n(2)}Upcoming Schedules:Please <a href="${ALL_COURSES_URL}" target="_blank"><b>click here</b></a> to find more schedules`
+    : `${n(2)}Upcoming Schedules: ${short ? esc(short)+': ' : ''}<b>${esc(sched)}</b> If you're not available for any of these dates, Please <a href="${url()}" target="_blank"><b>click here</b></a> to find more schedules`);
+  div(`${n(3)}Contact number/Whatsapp Number (This will help us to assist you immediately):`);
+  div(`${n(4)}Your Current Location:`);
+  br();
+
+  if(showEarlyBird){
+    div('<b><u>Limited-Time Early Bird Offer</u></b>');
+    H.push('<ul style="margin-top: 4px; margin-bottom: 4px;">');
+    H.push('<li>Save 20% OFF on the Early Bird Fee</li>');
+    H.push('<li style="color: #800000;"><b>Discount Coupon Code: EM20</b></li>');
+    H.push(`<li>Get the Market Lowest Price – <a href="${enrollUrl}" target="_blank"><b><u>Enroll Now</u></b></a></li>`);
+    H.push(`<li><b>Offer Valid Until:</b> ${until}</li>`);
+    H.push('</ul>');
+    br();
+    div(`<b>Please Note:</b> Registration fees <b>will increase after ${until}.</b> Secure your seat now to lock in the discounted price.`);
+    br();
+  }
+
+  div(`@${salesH}- Please share the information and do the needful.`); br();
+  H.push(`<div>${SIGN[region]}</div>`);
+
+  HTML_OUT =
+    `<div style="font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.35;color:#000000;">`
+    + H.join('') + `</div>`;
+
+  const T=[];
+  const d = s => T.push(s);
+  const b = () => T.push('');
+  d(`Dear ${name},`); b();
+  d('Greetings!'); b();
+  d(`Thank you for your interest in our ${full}.`); b();
+  d(`Your query is being forwarded to my colleague ${sales} (In cc) who will be assisting you further. Meanwhile, Please share the details below so that we can provide you with complete information and the best offers.`);
+  b();
+  d(`${n(1)}Participant count (If you have a group, we have exclusive offers):`);
+  d(isCombo
+    ? `${n(2)}Upcoming Schedules:Please click here to find more schedules (${ALL_COURSES_URL})`
+    : `${n(2)}Upcoming Schedules: ${short ? short+': ' : ''}${sched} If you're not available for any of these dates, Please click here to find more schedules`);
+  d(`${n(3)}Contact number/Whatsapp Number (This will help us to assist you immediately):`);
+  d(`${n(4)}Your Current Location:`);
+  b();
+  if(showEarlyBird){
+    d('Limited-Time Early Bird Offer'); b();
+    d(' • Save 20% OFF on the Early Bird Fee');
+    d(' • Discount Coupon Code: EM20');
+    d(' • Get the Market Lowest Price – Enroll Now' + (isCombo ? ` (${enrollUrl})` : ''));
+    d(` • Offer Valid Until: ${until}`);
+    b();
+    d(`Please Note: Registration fees will increase after ${until}. Secure your seat now to lock in the discounted price.`);
+    b();
+  }
+  d(`@${sales}- Please share the information and do the needful.`); b();
+  T.push(SIGN_TXT[region]);
+  TEXT_OUT = T.join('\n');
+
+  document.getElementById('out').innerHTML = HTML_OUT;
+
+  const w=document.getElementById('warn');
+  if(isCombo){ w.style.display='block';
+    w.textContent=showEarlyBird
+      ? `Combo of ${comboNames.length} courses — Early Bird offer included. Both "click here" and "Enroll Now" use the all-courses link.`
+      : `Combo of ${comboNames.length} courses — "click here" uses the all-courses link. Early Bird removed because not all courses are eligible.`; }
+  else if(comboOn){ w.style.display='block';
+    w.textContent='Enter combo course names separated by commas.'; }
+  else if(isSA){ w.style.display='block';
+    w.textContent=`${course} is a Scrum Alliance course — Early Bird block removed automatically.`; }
+  else { w.style.display='none'; }
+}
+
+function todayISO(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function fmtBase(v){
+  const d=new Date(v+'T00:00:00');
+  return `${String(d.getDate()).padStart(2,'0')}-${MON[d.getMonth()]}-${d.getFullYear()}`;
+}
+
+async function copyRich(){
+  try{
+    await navigator.clipboard.write([ new ClipboardItem({
+      'text/html' : new Blob([HTML_OUT],{type:'text/html'}),
+      'text/plain': new Blob([TEXT_OUT],{type:'text/plain'})
+    })]);
+    note('Copied with formatting. Paste into Thunderbird.');
+  }catch(e){
+    const el=document.getElementById('out');
+    const r=document.createRange(); r.selectNodeContents(el);
+    const s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    document.execCommand('copy');
+    note('Copied (fallback). Paste into Thunderbird.');
+  }
+}
+/* ---------- Open Thunderbird compose window directly ---------- */
+const MAIL_FROM = 'hello@simpliaxis.com';
+// Region mailbox(es) added to CC next to the sales person's own address.
+const REGION_MAILBOX = {
+  'USA'       : ['america@simpliaxis.com'],
+  'India'     : ['apac@simpliaxis.com'],
+  'APAC'      : ['apac@simpliaxis.com'],
+  'MEA'       : ['mea@simpliaxis.com'],
+  'Europe'    : ['europe@simpliaxis.com']
+};
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function salesEmailDefault(name){
+  const local = String(name||'').toLowerCase().replace(/[^a-z0-9._-]+/g,'');
+  return local ? local+'@'+MAIL_DOMAIN : '';
+}
+// Saved email of the selected sales person (Manage Sales Persons), else firstname@simpliaxis.com
+function salesEmail(key){
+  const e = SALES_ENTRIES.find(x=>keyOf(x)===key);
+  return (e && e.email) || salesEmailDefault(nameOfKey(key));
+}
+function mailSubject(){
+  const comboOn = document.getElementById('comboToggle').getAttribute('aria-expanded') === 'true';
+  const combo = comboOn ? document.getElementById('comboManual').value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean) : [];
+  if(combo.length) return comboTemplateTitle(combo);
+  return FULLNAME[cSel.value] || (cSel.value+' Certification Training');
+}
+async function openInThunderbird(){
+  const key = document.getElementById('sales').value;
+  if(!key){ note('Please select a Sales Person first (needed for the CC).'); return; }
+  generate();
+  const sales = nameOfKey(key).trim();
+  const region = regionOfKey(key);
+  const cc = [...new Set([salesEmail(key), ...(REGION_MAILBOX[region]||[])].filter(Boolean))].join(',');
+  const to = document.getElementById('toEmail').value.trim();
+  if(to && !to.split(/[,;\s]+/).filter(Boolean).every(x=>EMAIL_RE.test(x))){ note('Customer email in the To field is not valid.'); return; }
+  const toList = to.split(/[,;\s]+/).filter(Boolean).join(',');
+  const subject = mailSubject();
+  // 1) Preferred: local helper on this PC opens Thunderbird with everything filled in.
+  try{
+    const r = await fetch('http://127.0.0.1:5055/compose',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({from:MAIL_FROM,to:toList,cc,subject,html:HTML_OUT})});
+    const j = await r.json();
+    if(j.ok){ note('Thunderbird compose window opened with the template.'); return; }
+    note('Helper error: '+(j.error||'unknown')+'. Trying fallback...');
+  }catch(e){ /* helper not running: use fallback below */ }
+  // 2) Fallback (helper not running): download a ready-made draft (.eml). Double-click it -> opens in Thunderbird.
+  const b64 = str => { const u=new TextEncoder().encode(str); let bin=''; u.forEach(c=>bin+=String.fromCharCode(c)); return btoa(bin).replace(/.{1,76}/g,'$&\r\n'); };
+  const encSubj = '=?UTF-8?B?'+btoa(String.fromCharCode(...new TextEncoder().encode(subject)))+'?=';
+  const eml = ['From: '+MAIL_FROM,'To: '+toList,'Cc: '+cc,'Subject: '+encSubj,'X-Unsent: 1','MIME-Version: 1.0',
+    'Content-Type: text/html; charset=UTF-8','Content-Transfer-Encoding: base64','',b64(HTML_OUT)].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([eml],{type:'message/rfc822'}));
+  a.download = (subject.replace(/[^\w ()-]+/g,'').trim().slice(0,60) || 'draft')+'.eml';
+  document.body.appendChild(a); a.click(); a.remove();
+  note('Helper is not running, so a draft file (.eml) was downloaded. Open it (double-click) and it opens in Thunderbird. To avoid this, start start_tb_helper.bat first.');
+}
+function note(t){
+  const w=document.getElementById('warn');
+  w.style.display='block'; w.textContent=t;
+}
+function openHelp(){ document.getElementById('helpOverlay').classList.add('open'); document.body.classList.add('modal-open'); }
+function closeHelp(){ document.getElementById('helpOverlay').classList.remove('open'); if(!document.getElementById('adminOverlay').classList.contains('open')) document.body.classList.remove('modal-open'); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeHelp(); });
+function openAdmin(focusId){
+  const salesMode = focusId === 'newSalesName';
+  document.getElementById('courseManagerPanel').hidden = salesMode;
+  document.getElementById('salesManagerPanel').hidden = !salesMode;
+  document.getElementById('adminTitle').textContent = salesMode ? '👥 Manage Sales Persons' : '📚 Add a new course';
+  document.getElementById('managerHint').textContent = salesMode ? 'Add, change or remove shared sales persons.' : 'Add or remove shared custom courses.';
+  document.getElementById('adminOverlay').classList.add('open');
+  document.body.classList.add('modal-open');
+  document.getElementById(typeof focusId==='string'?focusId:'newCourseName').focus();
+  syncSales();
+}
+function closeAdmin(){
+  document.getElementById('adminOverlay').classList.remove('open');
+  document.body.classList.remove('modal-open');
+}
+function overlayClose(event){
+  if(event.target===document.getElementById('adminOverlay')) closeAdmin();
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape') closeAdmin();});
+
+document.getElementById('base').value = todayISO();   // base date = today (was hard-coded)
+refresh(); generate();
+['name','sales','sched','base','region','numbered','thufri','usebase'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.addEventListener('input',generate);
+  el.addEventListener('change',()=>{ if(id==='sales') applySalesRegion(el.value); else generate(); });
+});
+document.getElementById('comboToggle').addEventListener('click',()=>{
+  const btn=document.getElementById('comboToggle');
+  const on=btn.getAttribute('aria-expanded') !== 'true';
+  btn.setAttribute('aria-expanded', String(on));
+  btn.textContent=on ? '− Remove Combo Courses' : '＋ Add Combo Courses';
+  document.getElementById('comboManual').style.display=on ? 'block' : 'none';
+  document.getElementById('comboManualLabel').style.display=on ? 'block' : 'none';
+  generate();
+});
+document.getElementById('comboManual').addEventListener('input',generate);
+document.getElementById('comboManual').addEventListener('blur',()=>{
+  const input = document.getElementById('comboManual');
+  input.value = input.value.split(/([,\n]+)/).map((part,i)=>{
+    if(i%2 || !part.trim()) return part;
+    const formatted = formatComboCourse(part);
+    const candidate = comboEarlyBirdEligible([part]) === comboEarlyBirdEligible([formatted]) ? formatted : part.trim();
+    return part.replace(part.trim(),candidate);
+  }).join('');
+  generate();
+});
+document.getElementById('sched').addEventListener('input',syncPickerFromInput);
+function resetFetchedSchedules(msg){
+  FETCH_SEQ++;
+  const hadFetched = FETCHED_SCHEDULES.length > 0;
+  renderSchedPicker([]);
+  if(hadFetched){
+    document.getElementById('sched').value = '';
+    const st = document.getElementById('scheduleStatus');
+    st.className = 'hint';
+    st.textContent = msg;
+  }
+}
+cSel.addEventListener('change',()=>{
+  resetFetchedSchedules('Course changed — loading live schedules automatically...');
+  generate();
+  fetchLiveSchedules();
+});
+document.getElementById('country').addEventListener('change',()=>{
+  resetFetchedSchedules('Country changed — loading matching live schedules automatically...');
+  generate();
+  fetchLiveSchedules();
+});
+
+/* ---------- automatic updates: dates, days and Weekday/Weekend re-checked from the website ---------- */
+function autoRefreshSchedules(){
+  if(!COURSES[cSel.value] || !cc()) return;      // also runs in a background tab so alerts still arrive
+  fetchLiveSchedules(true);
+}
+setInterval(autoRefreshSchedules, 5 * 60 * 1000);                    // every 5 minutes
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) autoRefreshSchedules(); }); // when the tab is opened again
+window.addEventListener('focus', autoRefreshSchedules);
+/* ---------- deployment version detection ---------- */
+const APP_BUILD = '__SIMPLIAXIS_BUILD_VERSION__';
+const VERSION_DRAFT_KEY = 'simpliaxis_version_reload_draft_v1';
+const DRAFT_IDS = ['name','country','sched','base','comboManual','numbered','thufri','usebase'];
+let versionBusy=false, pendingVersion='', versionReloading=false;
+function saveVersionDraft(){
+  const fields={};
+  for(const id of DRAFT_IDS){ const el=document.getElementById(id); fields[id]=el.type==='checkbox'?el.checked:el.value; }
+  sessionStorage.setItem(VERSION_DRAFT_KEY,JSON.stringify({fields,course:cSel.value,sales:sSel.value,combo:document.getElementById('comboToggle').getAttribute('aria-expanded')==='true',time:Date.now()}));
+}
+async function initializeVersionDraft(){
+  let draft=null;
+  try{ draft=JSON.parse(sessionStorage.getItem(VERSION_DRAFT_KEY)||'null'); }catch(_){}
+  if(!draft || !draft.fields || Date.now()-draft.time>3600000){ fetchLiveSchedules(); syncSales(); return; }
+  // Shared custom courses and sales entries must load before restoring their selections.
+  await syncSales();
+  if(Object.hasOwn(COURSES,draft.course)) { cSel.value=draft.course; syncCourseInput(); }
+  if([...sSel.options].some(o=>o.value===draft.sales)){ sSel.value=draft.sales; applySalesRegion(sSel.value); }
+  for(const id of DRAFT_IDS){ const el=document.getElementById(id); if(Object.hasOwn(draft.fields,id)){ if(el.type==='checkbox') el.checked=!!draft.fields[id]; else el.value=draft.fields[id]; } }
+  if(draft.combo) document.getElementById('comboToggle').click();
+  refresh(); generate();
+  try{ sessionStorage.removeItem(VERSION_DRAFT_KEY); }catch(_){}
+  fetchLiveSchedules();
+}
+function versionNotice(message){
+  let el=document.getElementById('versionNotice');
+  if(!el){ el=document.createElement('div'); el.id='versionNotice'; el.setAttribute('role','status'); el.style.cssText='position:fixed;bottom:16px;right:16px;z-index:40001;background:#fff;color:#172536;border:1px solid #0078d4;border-radius:10px;padding:14px;max-width:340px;box-shadow:0 4px 18px #0002;font-size:14px'; document.body.appendChild(el); }
+  el.textContent=message;
+}
+function maybeReloadVersion(){
+  if(!pendingVersion || versionReloading || document.hidden) return;
+  if(writeBusy || document.querySelector('.admin-overlay.open') || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){
+    versionNotice('New version available. Automatic refresh will run after you leave the input or close the management panel.'); return;
+  }
+  try{ saveVersionDraft(); }catch(_){ versionNotice('New version available. Browser storage is unavailable; copy your email before refreshing manually.'); return; }
+  versionReloading=true;
+  versionNotice('New version available. Refreshing automatically…');
+  setTimeout(()=>{
+    // Recheck in case the user resumed editing during the notification.
+    if(document.hidden || writeBusy || document.querySelector('.admin-overlay.open') || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){ versionReloading=false; return; }
+    try{ saveVersionDraft(); }catch(_){ versionReloading=false; return; }
+    window.location.reload();
+  },1500);
+}
+async function checkAppVersion(){
+  if(document.hidden || versionBusy || versionReloading || !/^[a-f0-9]{64}$/.test(APP_BUILD)) return;
+  versionBusy=true;
+  try{
+    const r=await fetch('/api/version',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!r.ok) return;
+    const d=await r.json();
+    if(typeof d.version!=='string' || !/^[a-f0-9]{64}$/.test(d.version)) return;
+    pendingVersion=d.version!==APP_BUILD?d.version:'';
+    if(!pendingVersion) document.getElementById('versionNotice')?.remove();
+    maybeReloadVersion();
+  }catch(_){}finally{versionBusy=false;}
+}
+setInterval(checkAppVersion,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden) checkAppVersion();});
+window.addEventListener('focus',checkAppVersion);
+setInterval(maybeReloadVersion,2000);
+initializeVersionDraft();
+checkAppVersion();
+setInterval(()=>{ if(!document.hidden) syncSales(); },5000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) syncSales(); });
+window.addEventListener('focus',syncSales);
+</script>
+<script disable-devtool-auto src="https://cdn.jsdelivr.net/npm/disable-devtool"></script>
+</body>
+</html>
